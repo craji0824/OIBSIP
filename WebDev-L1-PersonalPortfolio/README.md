@@ -38,7 +38,7 @@ A premium, production-quality, and interactive Personal Portfolio web applicatio
 ```text
 webDev-L1-PersonalPortfolio/
 ├── assets/
-│   ├── avatar.png       # Profile picture used in the Hero section
+│   ├── avatar.jpg       # Profile picture used in the Hero section
 │   └── resume.pdf       # Downloadable resume document
 ├── index.html           # Main semantic structure and layout of the portfolio
 ├── styles.css           # Styling, themes, animations, variables, and media queries
