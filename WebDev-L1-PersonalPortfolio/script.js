@@ -214,14 +214,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ==========================================================================
-       INTERACTIVE CONTACT FORM SUBMISSION
+       INTERACTIVE CONTACT FORM SUBMISSION (WEB3FORMS)
        ========================================================================== */
     const contactForm = document.getElementById('contact-form');
     const formMessage = document.getElementById('form-message');
 
     if (contactForm && formMessage) {
-        contactForm.addEventListener('submit', (e) => {
+        let messageTimeoutId;
+
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            // Clear any previous status message or timer
+            clearTimeout(messageTimeoutId);
+            formMessage.className = 'form-message';
+            formMessage.textContent = '';
 
             // Disable submit button and show loading state
             const submitBtn = contactForm.querySelector('.form-submit-btn');
@@ -229,25 +236,41 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.disabled = true;
             submitBtn.innerHTML = 'Sending... <i class="fa-solid fa-circle-notch fa-spin"></i>';
 
-            // Simulate form submission API call
-            setTimeout(() => {
-                // Success path
-                formMessage.textContent = 'Thank you, your message has been sent successfully!';
-                formMessage.className = 'form-message success';
-                
-                // Clear form
-                contactForm.reset();
-                
-                // Re-enable button
+            try {
+                const formData = new FormData(contactForm);
+                const payload = JSON.stringify(Object.fromEntries(formData));
+
+                const response = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: payload
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    formMessage.textContent = 'Thank you, your message has been sent successfully!';
+                    formMessage.className = 'form-message success';
+                    contactForm.reset();
+                } else {
+                    formMessage.textContent = result.message || 'Unable to send message. Please try again.';
+                    formMessage.className = 'form-message error';
+                }
+            } catch (error) {
+                formMessage.textContent = 'Network error. Please check your connection and try again.';
+                formMessage.className = 'form-message error';
+            } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHTML;
 
-                // Hide success message after 5 seconds
-                setTimeout(() => {
-                    formMessage.style.display = 'none';
+                messageTimeoutId = setTimeout(() => {
+                    formMessage.className = 'form-message';
+                    formMessage.textContent = '';
                 }, 5000);
-
-            }, 1500);
+            }
         });
     }
 });

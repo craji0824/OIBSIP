@@ -645,7 +645,10 @@
 
                     <!-- Contact Form Block -->
                     <div class="contact-form-block glass scroll-reveal scroll-reveal-right">
-                        <form id="contact-form" class="contact-form">
+                        <form action="https://api.web3forms.com/submit" method="POST" id="contact-form" class="contact-form">
+                            <input type="hidden" name="access_key" value="9f2811a3-9a16-44eb-a7c9-2db9654b99c1">
+                            <input type="hidden" name="from_name" value="Portfolio Contact Form">
+                            <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off">
                             <div class="form-group">
                                 <label for="name">Your Name</label>
                                 <input type="text" id="name" name="name" placeholder="John Doe" required>
